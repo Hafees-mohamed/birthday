@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday 🎉</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(120deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb);
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      overflow: hidden;
+      color: white;
+    }
+
+    h1 {
+      margin-top: 60px;
+      font-size: 3.5em;
+      background: linear-gradient(90deg, #ff6ec4, #7873f5, #42e695);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    .names {
+      font-size: 2.8em;
+      margin-top: 20px;
+      background: linear-gradient(90deg, #ff9a9e, #fad0c4, #42e695);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glow 2s infinite alternate;
+    }
+
+    p {
+      font-size: 1.4em;
+      margin-top: 20px;
+      animation: fadeIn 3s ease-in-out;
+      text-shadow: 2px 2px 5px #00000033;
+    }
+
+    button {
+      padding: 15px 35px;
+      font-size: 20px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(45deg, #ff6ec4, #7873f5);
+      color: white;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: 0.3s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .hidden-message {
+      display: none;
+      font-size: 2em;
+      margin-top: 30px;
+      animation: fadeIn 2s ease-in-out;
+      text-shadow: 2px 2px 8px #00000066;
+    }
+
+    /* Floating balloons */
+    .balloon {
+      position: absolute;
+      font-size: 24px;
+      animation: float 6s linear infinite;
+      color: hsl(calc(360 * var(--i)/10), 80%, 60%);
+    }
+
+    /* Floating hearts for sparkle */
+    .heart {
+      position: absolute;
+      font-size: 24px;
+      animation: float 6s linear infinite;
+      color: hsl(calc(360 * var(--i)/10), 90%, 60%);
+    }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #fff, 0 0 20px #ffb6c1; }
+      to { text-shadow: 0 0 25px #ff004c, 0 0 40px #42e695; }
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- 🎵 Birthday Music -->
+  <audio id="bgMusic" autoplay loop>
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <h1>Happy Birthday! 🎉🎂</h1>
+
+  <!-- 👉 CHANGE YOUR NAMES HERE -->
+  <div class="names">Hafees ❤️ Samha</div>
+
+  <p>Wishing you all the happiness in the world today and always! 🥳💖</p>
+
+  <button onclick="showMessage()">Click to Celebrate 🎈</button>
+  <button onclick="toggleMusic()">🎵 Play/Pause Music</button>
+
+  <div class="hidden-message" id="birthdayMessage">
+    May your birthday be as amazing as you are! 🎁🎉💖<br><br>
+    In your smile, the world finds light,<br>
+    With every laugh, the stars shine bright.<br>
+    Today the sun seems to rise for you,<br>
+    Painting skies in the softest hue.<br><br>
+    Your heart is a song, gentle and true,<br>
+    Every beat whispers, “I love you.”<br>
+    May this year bring dreams that take flight,<br>
+    Moments of joy, pure and bright.<br><br>
+    So here’s to you, my star,<br>
+    The most beautiful soul by far.<br>
+    Happy Birthday, Samha, my heart’s delight! 🎁💖
+  </div>
+
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    // Floating balloons
+    setInterval(() => {
+      const balloon = document.createElement("div");
+      balloon.classList.add("balloon");
+      balloon.style.setProperty('--i', Math.floor(Math.random()*10));
+      balloon.innerHTML = "🎈";
+      balloon.style.left = Math.random() * 100 + "vw";
+      balloon.style.fontSize = Math.random() * 40 + 20 + "px";
+      document.body.appendChild(balloon);
+
+      setTimeout(() => balloon.remove(), 6000);
+    }, 250);
+
+    // Floating hearts for extra sparkle
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.style.setProperty('--i', Math.floor(Math.random()*10));
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = Math.random() * 30 + 15 + "px";
+      document.body.appendChild(heart);
+
+      setTimeout(() => heart.remove(), 6000);
+    }, 400);
+
+    // Fireworks canvas setup
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let particles = [];
+    let fireworksStarted = false;
+
+    function createFirework() {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height / 2;
+      for (let i = 0; i < 100; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          speed: Math.random() * 6,
+          angle: Math.random() * 2 * Math.PI,
+          radius: 2 + Math.random()*2,
+          color: `hsl(${Math.random()*360}, 100%, 70%)`
+        });
+      }
+    }
+
+    function updateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.radius *= 0.96;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      });
+      particles = particles.filter(p => p.radius > 0.5);
+      if (fireworksStarted) requestAnimationFrame(updateFireworks);
+    }
+
+    function startFireworks() {
+      if (!fireworksStarted) {
+        fireworksStarted = true;
+        setInterval(createFirework, 600);
+        updateFireworks();
+      }
+    }
+
+    // Show birthday message
+    function showMessage() {
+      const msg = document.getElementById("birthdayMessage");
+      if (msg.style.display === "none" || msg.style.display === "") {
+        msg.style.display = "block";
+        msg.scrollIntoView({ behavior: "smooth" });
+        startFireworks();
+      }
+    }
+
+    // Play/Pause music
+    const music = document.getElementById('bgMusic');
+    function toggleMusic() {
+      if (music.paused) music.play();
+      else music.pause();
+    }
+
+    // Responsive canvas
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
